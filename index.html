@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REMINISCENCIA — Three.js 3D CRT & VHS Studio</title>
+</head>
+<body>
+  <div class="viewport-shell">
+    <div id="stage-frame">
+      <canvas id="app-canvas" aria-label="REMINISCENCIA 3D CRT VHS Scene"></canvas>
+    </div>
+  </div>
+
+  <div class="ratio-badge" id="ratio-badge">9:16 VERTICAL</div>
+  <div class="rec-pill" id="rec-pill"><span class="rec-dot"></span><span id="rec-timer">REC 00:00 · 1080P</span></div>
+
+  <div class="render-overlay" id="render-overlay" aria-live="polite">
+    <div class="render-card">
+      <div class="render-head">
+        <span class="render-title" id="render-title">RENDERIZANDO VIDEO</span>
+        <span class="render-meta" id="render-meta">1920×1080 · 60 FPS</span>
+      </div>
+      <div class="render-bar-track"><div class="render-bar-fill" id="render-bar-fill"></div></div>
+      <div class="render-foot">
+        <span id="render-status">Preparando cuadros...</span>
+        <button class="hud-btn" id="btn-cancel-render">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud-dock" id="hud-dock">
+    <button class="hud-btn" id="btn-scene" title="Cambiar escena: Estudio 3D / Muro 3×3 / Vórtice CRT (M)">Escena: Estudio</button>
+    <button class="hud-btn" id="btn-intro" title="Repetir animación Title Card (R)">Intro</button>
+    <button class="hud-btn" id="btn-burst" title="Pulso 3D de glitch VHS (Espacio / Click)">Glitch</button>
+    <button class="hud-btn" id="btn-orbit" title="Alternar cámara cinemática / órbita libre 3D (O)">Órbita 3D</button>
+    <button class="hud-btn" id="btn-rec" title="Pre-renderizar video cuadro a cuadro antes de exportar (V)">Renderizar</button>
+    <button class="hud-btn" id="btn-audio" title="Sintetizador CRT / VHS">Audio: Off</button>
+    <button class="hud-btn" id="btn-panel" title="Controles de escena, fuentes y proporción (H)">Studio</button>
+  </div>
+
+  <aside class="control-panel" id="control-panel" aria-label="Controles de Escena 3D">
+    <div class="panel-header">
+      <span class="panel-title">Three.js · PBR + GLSL</span>
+      <span class="panel-meta" id="fps-readout">60 FPS · HDR</span>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Escena</span><span>MODO</span></div>
+      <div class="pill-row">
+        <button class="preset-btn active" data-scene="studio">Estudio 3D</button>
+        <button class="preset-btn" data-scene="wall3x3">Muro CRT 3×3</button>
+        <button class="preset-btn" data-scene="vortex">Vórtice CRT</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Proporción de Pantalla</span><span>ASPECT</span></div>
+      <div class="pill-row cols-4">
+        <button class="preset-btn active" data-ratio="full">Libre</button>
+        <button class="preset-btn" data-ratio="16:9">16:9</button>
+        <button class="preset-btn" data-ratio="9:16">9:16</button>
+        <button class="preset-btn" data-ratio="3:4">3:4</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Ambientación y Fondo</span><span>WORLD</span></div>
+      <div class="font-grid">
+        <button class="preset-btn active" data-preset="nocturne">Índigo Nocturno</button>
+        <button class="preset-btn" data-preset="cyberstorm">Tormenta Cyber</button>
+        <button class="preset-btn" data-preset="retrowave">Retrowave Sun</button>
+        <button class="preset-btn" data-preset="eclipse">Abismo Eclipse</button>
+        <button class="preset-btn" data-preset="toxic">Búnker Tóxico</button>
+        <button class="preset-btn" data-preset="crimson">Señal Carmesí</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Estilo del Título (9 Shaders)</span><span>SHADER</span></div>
+      <div class="font-grid">
+        <button class="preset-btn active" data-style="vhs_phosphor">Fósforo VHS</button>
+        <button class="preset-btn" data-style="liquid_chrome">Cromo Líquido</button>
+        <button class="preset-btn" data-style="hologram">Holograma Neón</button>
+        <button class="preset-btn" data-style="obsidian_rim">Obsidiana Ácido</button>
+        <button class="preset-btn" data-style="prism_thermal">Prisma Iridesc.</button>
+        <button class="preset-btn" data-style="frozen_crystal">Cristal Hielo</button>
+        <button class="preset-btn" data-style="molten_plasma">Plasma Fundido</button>
+        <button class="preset-btn" data-style="cyber_wireframe">Wireframe 3D</button>
+        <button class="preset-btn" data-style="analog_corrupt" style="grid-column: span 2;">Falla Datamosh</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Tipografía (DaFont · 18)</span><span>FONT</span></div>
+      <div class="font-grid" id="font-grid">
+        <button class="preset-btn active" data-font="arcade">VHS Arcade</button>
+        <button class="preset-btn" data-font="erthqake">Erthqake</button>
+        <button class="preset-btn" data-font="drunk_fonts">Drunk Fonts</button>
+        <button class="preset-btn" data-font="marola">Marola</button>
+        <button class="preset-btn" data-font="lumpin">Lumpin</button>
+        <button class="preset-btn" data-font="drunk_monk">Drunk Monk</button>
+        <button class="preset-btn" data-font="drunk_tattoo">Drunk Tattoo</button>
+        <button class="preset-btn" data-font="sketch_written">Sketch Written</button>
+        <button class="preset-btn" data-font="scribble_scratch">Scribble Scratch</button>
+        <button class="preset-btn" data-font="sketchy_times">Sketchy Times</button>
+        <button class="preset-btn" data-font="sketchtica">Sketchtica</button>
+        <button class="preset-btn" data-font="flavormaker">Flavor Maker</button>
+        <button class="preset-btn" data-font="trash_secret">Trash Secret</button>
+        <button class="preset-btn" data-font="another_danger">Another Danger</button>
+        <button class="preset-btn" data-font="decaying_felt_pen">Decaying Felt Pen</button>
+        <button class="preset-btn" data-font="dark_waters">Dark Waters</button>
+        <button class="preset-btn" data-font="dirty_grunge">Dirty Grunge</button>
+        <button class="preset-btn" data-font="prison_walls">Prison Walls</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Título</span><span>TEXTO</span></div>
+      <input class="ctrl-input" id="inp-title" type="text" value="REMINISCENCIA" maxlength="18" spellcheck="false" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Acciones Rápidas</span><span>CRT / TÍTULO</span></div>
+      <div class="pill-row cols-2">
+        <button class="preset-btn" id="btn-flip">Voltear Título</button>
+        <button class="preset-btn active" id="btn-captures">Capturas CRT: On</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Niebla Volumétrica</span><span id="val-fog">1.65</span></div>
+      <input id="rng-fog" type="range" min="0" max="2.8" step="0.01" value="1.65" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Distorsión / Glitch</span><span id="val-glitch">0.55</span></div>
+      <input id="rng-glitch" type="range" min="0" max="1.5" step="0.01" value="0.55" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Aberración Cromática</span><span id="val-chroma">0.72</span></div>
+      <input id="rng-chroma" type="range" min="0" max="1.6" step="0.01" value="0.72" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Aberración Título</span><span id="val-title-chroma">0.45</span></div>
+      <input id="rng-title-chroma" type="range" min="0.00" max="2.00" step="0.01" value="0.45" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Tamaño del Texto</span><span id="val-text-scale">1.00</span></div>
+      <input id="rng-text-scale" type="range" min="0.45" max="1.80" step="0.01" value="1.00" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Largo / Ancho Texto</span><span id="val-text-width">1.00</span></div>
+      <input id="rng-text-width" type="range" min="0.55" max="1.85" step="0.01" value="1.00" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Alto del Texto</span><span id="val-text-height">1.00</span></div>
+      <input id="rng-text-height" type="range" min="0.55" max="1.85" step="0.01" value="1.00" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Desfase / Desorden</span><span id="val-text-scatter">0.00</span></div>
+      <input id="rng-text-scatter" type="range" min="0.00" max="2.00" step="0.01" value="0.00" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Profundidad 3D</span><span id="val-depth3d">1.15</span></div>
+      <input id="rng-depth3d" type="range" min="0.3" max="2.2" step="0.01" value="1.15" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Sombra 3D Título</span><span id="val-shadow">0.95</span></div>
+      <input id="rng-shadow" type="range" min="0.00" max="1.00" step="0.01" value="0.95" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Reflejos de Suelo</span><span id="val-reflect">1.05</span></div>
+      <input id="rng-reflect" type="range" min="0" max="1.6" step="0.01" value="1.05" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Unreal Bloom HDR</span><span id="val-bloom">0.58</span></div>
+      <input id="rng-bloom" type="range" min="0" max="1.6" step="0.01" value="0.58" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Lens Flare Óptico</span><span id="val-flare">0.60</span></div>
+      <input id="rng-flare" type="range" min="0.00" max="2.00" step="0.01" value="0.60" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Estática / Scanlines</span><span id="val-static">0.58</span></div>
+      <input id="rng-static" type="range" min="0" max="1.5" step="0.01" value="0.58" />
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Resolución Exportación</span><span id="val-export-res">1920×1080</span></div>
+      <div class="pill-row">
+        <button class="preset-btn active" data-quality="1080p">1080p FHD</button>
+        <button class="preset-btn" data-quality="2k">2K QHD</button>
+        <button class="preset-btn" data-quality="4k">4K UHD</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label"><span>Pre-Render Video</span><span id="val-render-spec">8s · 60 FPS</span></div>
+      <div class="pill-row cols-4" style="margin-bottom: 6px;">
+        <button class="preset-btn" data-duration="6">6s</button>
+        <button class="preset-btn active" data-duration="8">8s</button>
+        <button class="preset-btn" data-duration="12">12s</button>
+        <button class="preset-btn" data-duration="16">16s</button>
+      </div>
+      <div class="pill-row">
+        <button class="preset-btn" data-fps="30">30 FPS</button>
+        <button class="preset-btn active" data-fps="60">60 FPS</button>
+        <button class="preset-btn active" id="btn-render-intro" title="Reiniciar animación Title Card al empezar el render">Intro: On</button>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="hud-btn" id="btn-pause">Pausar</button>
+      <button class="hud-btn" id="btn-snap">Capturar PNG</button>
+    </div>
+
+    <div class="action-row" style="margin-top: 6px; padding-top: 0; border-top: none;">
+      <button class="hud-btn" id="btn-rec-panel">Renderizar Video</button>
+      <button class="hud-btn" id="btn-rec-screen" title="Capturar pestaña o pantalla del sistema en vivo">Grabar Pantalla</button>
+    </div>
+
+    <p class="hint-line">
+      <b>M</b>: escena · <b>R</b>: Title Card · <b>F</b>: voltear · <b>V</b>: render video · <b>Espacio</b>: glitch · <b>H</b>: panel.
+    </p>
+  </aside>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
